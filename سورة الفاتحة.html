@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تدريب على حفظ القرآن - سورة الفاتحة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #3498db;
+      --secondary-color: #2ecc71;
+      --accent-color: #e74c3c;
+      --light-color: #ecf0f1;
+      --dark-color: #2c3e50;
+      --text-color: #34495e;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      --border-radius: 12px;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      direction: rtl;
+      text-align: center;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+      color: var(--text-color);
+      padding: 0;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 90%;
+      max-width: 800px;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 30px;
+      margin: 20px 0;
+    }
+
+    h1 {
+      color: var(--dark-color);
+      font-size: 28px;
+      margin-bottom: 25px;
+      position: relative;
+      display: inline-block;
+    }
+
+    h1::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background: var(--primary-color);
+      border-radius: 3px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .select-container {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    select {
+      font-family: 'Cairo', sans-serif;
+      font-size: 18px;
+      padding: 12px 20px;
+      width: 100%;
+      border: 2px solid #dfe6e9;
+      border-radius: var(--border-radius);
+      background-color: white;
+      color: var(--text-color);
+      appearance: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    select:hover {
+      border-color: var(--primary-color);
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    .select-container::after {
+      content: "▼";
+      position: absolute;
+      top: 50%;
+      left: 15px;
+      transform: translateY(-50%);
+      color: var(--primary-color);
+      pointer-events: none;
+      font-size: 12px;
+    }
+
+    .ayah-container {
+      margin: 30px 0;
+      padding: 25px;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      border: 1px solid #e0e6ed;
+    }
+
+    .ayah {
+      font-family: 'Cairo', sans-serif;
+      font-size: 28px;
+      line-height: 1.8;
+      color: var(--dark-color);
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .hidden {
+      color: transparent;
+      text-shadow: 0 0 10px rgba(0,0,0,0.3);
+      letter-spacing: 3px;
+    }
+
+    .recording-btn {
+      background: var(--accent-color);
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px auto;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(231, 76, 60, 0.2);
+    }
+
+    .recording-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(231, 76, 60, 0.3);
+    }
+
+    .recording-btn:active {
+      transform: translateY(0);
+    }
+
+    .recording-btn.recording {
+      background: var(--secondary-color);
+      animation: pulse 1.5s infinite;
+      box-shadow: 0 4px 8px rgba(46, 204, 113, 0.2);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .result-container {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: var(--border-radius);
+      background: var(--light-color);
+      text-align: center;
+    }
+
+    .user-said {
+      font-size: 20px;
+      margin-bottom: 15px;
+      color: var(--dark-color);
+    }
+
+    .user-said::before {
+      content: "🗣️ ";
+    }
+
+    .feedback {
+      font-size: 20px;
+      font-weight: 600;
+      padding: 12px 20px;
+      border-radius: var(--border-radius);
+      margin-top: 15px;
+      display: inline-block;
+    }
+
+    .correct {
+      background-color: rgba(46, 204, 113, 0.2);
+      color: #27ae60;
+    }
+
+    .wrong {
+      background-color: rgba(231, 76, 60, 0.2);
+      color: #c0392b;
+    }
+
+    .correct-ayah {
+      color: #27ae60;
+      font-weight: 700;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* تصميم للجوال */
+    @media (max-width: 768px) {
+      .app-container {
+        width: 95%;
+        padding: 20px 15px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .ayah {
+        font-size: 22px;
+      }
+
+      select {
+        font-size: 16px;
+        padding: 10px 15px;
+      }
+
+      .recording-btn {
+        padding: 12px 25px;
+        font-size: 16px;
+      }
+
+      .feedback {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <h1> تدريب حفظ سورة الفاتحة</h1>
+
+    <div class="controls">
+      <div class="select-container">
+        <select id="ayahSelector" onchange="selectAyah()">
+          <option value="0">بسم الله الرحمن الرحيم</option>
+          <option value="1">الحمد لله رب العالمين</option>
+          <option value="2">الرحمن الرحيم</option>
+          <option value="3">مالك يوم الدين</option>
+          <option value="4">إياك نعبد وإياك نستعين</option>
+          <option value="5">اهدنا الصراط المستقيم</option>
+          <option value="6">صراط الذين أنعمت عليهم </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ayah-container">
+      <p class="ayah hidden" id="ayahDisplay">••••••••••••••••••••••••••••••••</p>
+    </div>
+
+    <button class="recording-btn" id="recordBtn" onclick="startRecognition()">
+      <span id="recordIcon">🎙️</span>
+      <span id="recordText">ابدأ التسجيل</span>
+    </button>
+
+    <div class="result-container">
+      <p class="user-said" id="saidText"></p>
+      <p class="feedback" id="feedback"></p>
+    </div>
+  </div>
+
+  <script>
+    const ayat = [
+      "بسم الله الرحمن الرحيم",
+      "الحمد لله رب العالمين",
+      "الرحمن الرحيم",
+      "مالك يوم الدين",
+      "إياك نعبد وإياك نستعين",
+      "اهدنا الصراط المستقيم",
+      "صراط الذين أنعمت عليهم "
+    ];
+
+    let currentIndex = 0;
+    let isRecording = false;
+
+    const ayahDisplay = document.getElementById("ayahDisplay");
+    const saidText = document.getElementById("saidText");
+    const feedback = document.getElementById("feedback");
+    const selector = document.getElementById("ayahSelector");
+    const recordBtn = document.getElementById("recordBtn");
+    const recordText = document.getElementById("recordText");
+    const recordIcon = document.getElementById("recordIcon");
+
+    function selectAyah() {
+      currentIndex = parseInt(selector.value);
+      showHiddenAyah();
+    }
+
+    function showHiddenAyah() {
+      ayahDisplay.textContent = ayat[currentIndex].replace(/./g, '•');
+      ayahDisplay.className = 'ayah hidden';
+      saidText.textContent = '';
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+    }
+
+    function showCorrectAyah() {
+      ayahDisplay.textContent = ayat[currentIndex];
+      ayahDisplay.className = 'ayah correct-ayah';
+    }
+
+    function startRecognition() {
+      if (isRecording) {
+        stopRecording();
+        return;
+      }
+
+      if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+        feedback.textContent = "متصفحك لا يدعم التعرف على الصوت. استخدم Google Chrome أو Microsoft Edge.";
+        feedback.className = "feedback wrong";
+        return;
+      }
+
+      isRecording = true;
+      recordBtn.classList.add('recording');
+      recordText.textContent = "جاري التسجيل...";
+      recordIcon.textContent = "⏹";
+      feedback.textContent = "جاري الاستماع...";
+      feedback.className = "feedback";
+
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = 'ar-SA';
+      recognition.start();
+
+      recognition.onresult = function (event) {
+        const userSpeech = event.results[0][0].transcript.trim();
+        saidText.textContent = userSpeech;
+
+        const expected = ayat[currentIndex];
+
+        if (normalize(userSpeech) === normalize(expected)) {
+          showCorrectAyah();
+          feedback.innerHTML = "✅ أحسنت! النطق صحيح";
+          feedback.className = "feedback correct";
+        } else {
+          feedback.innerHTML = "❌ يوجد خطأ في النطق، حاول مرة أخرى";
+          feedback.className = "feedback wrong";
+        }
+
+        stopRecording();
+      };
+
+      recognition.onerror = function (event) {
+        feedback.textContent = "حدث خطأ: " + getErrorText(event.error);
+        feedback.className = "feedback wrong";
+        stopRecording();
+      };
+
+      recognition.onend = function() {
+        if (isRecording) {
+          stopRecording();
+        }
+      };
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      recordBtn.classList.remove('recording');
+      recordText.textContent = "ابدأ التسجيل";
+      recordIcon.textContent = "🎙️";
+    }
+
+    function getErrorText(error) {
+      const errors = {
+        'no-speech': 'لم يتم اكتشاف أي صوت',
+        'audio-capture': 'تعذر الوصول إلى الميكروفون',
+        'not-allowed': 'تم رفض الإذن باستخدام الميكروفون',
+        'aborted': 'تم إيقاف التعرف على الصوت',
+        'network': 'مشكلة في الشبكة',
+        'language-not-supported': 'اللغة غير مدعومة'
+      };
+      return errors[error] || 'حدث خطأ غير معروف';
+    }
+
+    function normalize(text) {
+      return text
+        .replace(/[ً-ٟ]/g, "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/[^\u0600-\u06FF\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    // عرض أول آية مخفية عند التحميل
+    showHiddenAyah();
+  </script>
+</body>
+</html>
